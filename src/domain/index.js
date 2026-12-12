@@ -11,10 +11,13 @@ export {
 
 export {
   DomainValidationError,
+  fromCents,
   hasAtMostTwoDecimals,
   isValidFiniteNumber,
   isWithinSafeScoreRange,
   roundToTwoDecimals,
+  safeAddCents,
+  toCents,
 } from './validation.js';
 
 export { createSubject, validateSubject } from './subject.js';
