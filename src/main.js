@@ -1,6 +1,7 @@
-const statusElement = document.getElementById('env-status');
+import { createNexoApp } from './ui/index.js';
 
-if (statusElement) {
-  statusElement.textContent =
-    'Ambiente Vite + JavaScript ES Modules validado com sucesso. Nenhum módulo funcional foi implementado nesta etapa.';
+const rootElement = document.getElementById('app');
+
+if (rootElement) {
+  createNexoApp(rootElement);
 }
