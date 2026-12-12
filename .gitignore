@@ -1,0 +1,21 @@
+# Dependências
+node_modules/
+
+# Build e artefatos de produção
+dist/
+coverage/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Arquivos de ambiente
+.env
+.env.*
+!.env.example
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
