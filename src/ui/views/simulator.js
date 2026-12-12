@@ -11,6 +11,70 @@ import {
   parseOptionalNumber,
 } from '../dom.js';
 
+export function computeSubjectSimulationSignature(subject, assessments) {
+  if (!subject) {
+    return null;
+  }
+
+  const sortedAssessments = [...assessments]
+    .map((item) => ({
+      id: item.id,
+      subjectId: item.subjectId,
+      maxScore: item.maxScore,
+      obtainedScore: item.obtainedScore,
+      title: item.title,
+      date: item.date,
+    }))
+    .sort((left, right) => left.id.localeCompare(right.id));
+
+  return JSON.stringify({
+    subject: {
+      id: subject.id,
+      totalPoints: subject.totalPoints,
+      minPassingPoints: subject.minPassingPoints,
+    },
+    assessments: sortedAssessments,
+  });
+}
+
+export function reconcileSimulationState(simulationRecord, subject, assessments) {
+  if (!simulationRecord || !subject || simulationRecord.subjectId !== subject.id) {
+    return { record: null, status: 'none', notice: null };
+  }
+
+  const currentSignature = computeSubjectSimulationSignature(subject, assessments);
+  if (simulationRecord.sourceSignature === currentSignature) {
+    return { record: simulationRecord, status: 'fresh', notice: null };
+  }
+
+  // Dados reais foram alterados desde a última simulação: tenta recalcular com os mesmos inputs
+  try {
+    const recalculated = simulateSubjectApproval(subject, assessments, {
+      pendingScores: simulationRecord.result.appliedInputs.pendingScores,
+      unallocatedMaxScore: simulationRecord.result.appliedInputs.unallocatedMaxScore,
+      unallocatedScore: simulationRecord.result.appliedInputs.unallocatedScore,
+    });
+
+    return {
+      record: Object.freeze({
+        subjectId: subject.id,
+        sourceSignature: currentSignature,
+        result: recalculated,
+      }),
+      status: 'recalculated',
+      notice:
+        'Os dados reais desta disciplina foram atualizados. O cenário hipotético foi recalculado automaticamente com base no estado atual.',
+    };
+  } catch {
+    return {
+      record: null,
+      status: 'invalidated',
+      notice:
+        'Os dados reais desta disciplina mudaram e o cenário simulado anterior não é mais compatível. Informe novos valores para simular novamente.',
+    };
+  }
+}
+
 function createMetricList(entries) {
   const ul = createElement('ul', { className: 'metric-list' });
   for (const [label, value] of entries) {
@@ -32,6 +96,7 @@ export function renderSimulatorView(container, { repository, feedback, viewState
   const subjects = repository.listSubjects();
 
   if (subjects.length === 0) {
+    viewState.lastSimulation = null;
     container.appendChild(
       createElement(
         'section',
@@ -60,6 +125,14 @@ export function renderSimulatorView(container, { repository, feedback, viewState
   const subjectAssessments = repository.listAssessmentsBySubject(selectedSubject.id);
   const context = getSubjectSimulationContext(selectedSubject, subjectAssessments);
 
+  // Reconcilia simulação armazenada em memória contra o estado real mais recente
+  const reconciliation = reconcileSimulationState(
+    viewState.lastSimulation,
+    selectedSubject,
+    subjectAssessments,
+  );
+  viewState.lastSimulation = reconciliation.record;
+
   // Aviso explícito de simulação hipotética
   container.appendChild(
     createElement(
@@ -69,6 +142,25 @@ export function renderSimulatorView(container, { repository, feedback, viewState
       'os valores inseridos abaixo servem apenas para projeção matemática e NÃO alteram suas notas reais nem o armazenamento local.',
     ),
   );
+
+  if (reconciliation.notice) {
+    container.appendChild(
+      createElement(
+        'div',
+        {
+          className: 'notice-box',
+          attrs: { role: 'status', id: 'simulation-sync-notice' },
+        },
+        createElement('strong', {
+          text:
+            reconciliation.status === 'recalculated'
+              ? 'Simulação atualizada: '
+              : 'Simulação invalidada: ',
+        }),
+        reconciliation.notice,
+      ),
+    );
+  }
 
   // Seletor de disciplina + formulário de simulação
   const formCard = createElement('section', { className: 'card' });
@@ -102,6 +194,7 @@ export function renderSimulatorView(container, { repository, feedback, viewState
 
   const form = createElement('form', { attrs: { novalidate: true } });
   const pendingInputs = new Map();
+  const activeSimResult = viewState.lastSimulation?.result ?? null;
 
   if (context.pendingAssessments.length > 0) {
     form.appendChild(
@@ -114,7 +207,7 @@ export function renderSimulatorView(container, { repository, feedback, viewState
     const pendingGrid = createElement('div', { className: 'form-grid' });
     for (const assessment of context.pendingAssessments) {
       const inputId = `sim-pending-${assessment.id}`;
-      const savedVal = viewState.lastSimulation?.appliedInputs?.pendingScores?.[assessment.id];
+      const savedVal = activeSimResult?.appliedInputs?.pendingScores?.[assessment.id];
       const input = createElement('input', {
         attrs: {
           id: inputId,
@@ -171,9 +264,9 @@ export function renderSimulatorView(container, { repository, feedback, viewState
         max: String(context.unallocatedPoints),
         placeholder: `Opcional (padrão: ${context.unallocatedPoints})`,
         value:
-          viewState.lastSimulation?.appliedInputs?.unallocatedMaxScore !== null &&
-          viewState.lastSimulation?.appliedInputs?.unallocatedMaxScore !== undefined
-            ? String(viewState.lastSimulation.appliedInputs.unallocatedMaxScore)
+          activeSimResult?.appliedInputs?.unallocatedMaxScore !== null &&
+          activeSimResult?.appliedInputs?.unallocatedMaxScore !== undefined
+            ? String(activeSimResult.appliedInputs.unallocatedMaxScore)
             : '',
       },
     });
@@ -187,9 +280,9 @@ export function renderSimulatorView(container, { repository, feedback, viewState
         max: String(context.unallocatedPoints),
         placeholder: `Nota hipotética (0 a ${context.unallocatedPoints})`,
         value:
-          viewState.lastSimulation?.appliedInputs?.unallocatedScore !== null &&
-          viewState.lastSimulation?.appliedInputs?.unallocatedScore !== undefined
-            ? String(viewState.lastSimulation.appliedInputs.unallocatedScore)
+          activeSimResult?.appliedInputs?.unallocatedScore !== null &&
+          activeSimResult?.appliedInputs?.unallocatedScore !== undefined
+            ? String(activeSimResult.appliedInputs.unallocatedScore)
             : '',
       },
     });
@@ -266,7 +359,11 @@ export function renderSimulatorView(container, { repository, feedback, viewState
         unallocatedMaxScore,
         unallocatedScore,
       });
-      viewState.lastSimulation = result;
+      viewState.lastSimulation = Object.freeze({
+        subjectId: selectedSubject.id,
+        sourceSignature: computeSubjectSimulationSignature(selectedSubject, subjectAssessments),
+        result,
+      });
       viewState.nextFocusSelector = '#simulation-results';
       feedback.showSuccess('Cenário hipotético calculado. Nenhum dado real foi alterado.');
       onRefresh();
@@ -305,29 +402,31 @@ export function renderSimulatorView(container, { repository, feedback, viewState
     className: 'card',
     attrs: { id: 'simulation-results', tabindex: '-1' },
   });
-  const sim = viewState.lastSimulation;
 
-  if (sim && sim.subjectId === selectedSubject.id) {
+  if (activeSimResult && activeSimResult.subjectId === selectedSubject.id) {
     simCard.append(
       createElement(
         'div',
         { className: 'card-header' },
         createElement('h2', { className: 'card-title', text: 'Cenário Simulado (Hipotético)' }),
-        createStatusBadge(sim.simulated.status),
+        createStatusBadge(activeSimResult.simulated.status),
       ),
       createMetricList([
         [
           'Pontos obtidos (simulado)',
-          `${formatPoints(sim.simulated.accumulatedPoints)} (${sim.comparison.accumulatedPointsDelta >= 0 ? '+' : ''}${formatPoints(sim.comparison.accumulatedPointsDelta)})`,
+          `${formatPoints(activeSimResult.simulated.accumulatedPoints)} (${activeSimResult.comparison.accumulatedPointsDelta >= 0 ? '+' : ''}${formatPoints(activeSimResult.comparison.accumulatedPointsDelta)})`,
         ],
-        ['Pontos restantes (simulado)', formatPoints(sim.simulated.remainingPoints)],
-        ['Pontos não distribuídos restantes', formatPoints(sim.remainingUnallocatedPoints)],
-        ['Pontos necessários (simulado)', formatPoints(sim.simulated.pointsNeeded)],
+        ['Pontos restantes (simulado)', formatPoints(activeSimResult.simulated.remainingPoints)],
+        ['Pontos não distribuídos restantes', formatPoints(activeSimResult.remainingUnallocatedPoints)],
+        ['Pontos necessários (simulado)', formatPoints(activeSimResult.simulated.pointsNeeded)],
         [
           'Percentual necessário nos restantes',
-          formatPercentage(sim.simulated.requiredPercentageOnRemaining),
+          formatPercentage(activeSimResult.simulated.requiredPercentageOnRemaining),
         ],
-        ['Aprovação matematicamente possível?', sim.simulated.isApprovalPossible ? 'Sim' : 'Não'],
+        [
+          'Aprovação matematicamente possível?',
+          activeSimResult.simulated.isApprovalPossible ? 'Sim' : 'Não',
+        ],
       ]),
     );
   } else {
