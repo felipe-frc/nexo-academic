@@ -4,6 +4,7 @@ import {
   buildPerformanceBarChartConfig,
   buildStatusDoughnutChartConfig,
 } from '../charts.js';
+import { renderAnalyticsErrorFallback } from '../analyticsFallback.js';
 import {
   clearElement,
   createColorDot,
@@ -25,10 +26,20 @@ function createKpiCard(label, value, meta) {
   );
 }
 
-export function renderDashboardView(container, { repository, chartManager, onNavigate }) {
+export function renderDashboardView(container, { repository, chartManager, onNavigate, feedback }) {
   clearElement(container);
 
-  const report = generateReportFromRepository(repository);
+  let report;
+  try {
+    report = generateReportFromRepository(repository);
+  } catch (error) {
+    if (feedback) {
+      feedback.showError(error.message);
+    }
+    renderAnalyticsErrorFallback(container, { error, repository, onNavigate });
+    return;
+  }
+
   const { summary, pendingAssessments, charts } = report;
 
   // KPI Grid

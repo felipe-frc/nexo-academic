@@ -21,3 +21,8 @@ export {
 } from './dom.js';
 export { createFeedbackController } from './feedback.js';
 export { renderRecoveryView } from './recovery.js';
+export { renderAnalyticsErrorFallback } from './analyticsFallback.js';
+export {
+  computeSubjectSimulationSignature,
+  reconcileSimulationState,
+} from './views/simulator.js';

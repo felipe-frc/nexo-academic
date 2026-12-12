@@ -1,6 +1,7 @@
 import { ACADEMIC_STATUS } from '../../domain/index.js';
 import { ACADEMIC_STATUS_LABELS, generateReportFromRepository } from '../../analytics/index.js';
 import { buildPointsBySubjectChartConfig } from '../charts.js';
+import { renderAnalyticsErrorFallback } from '../analyticsFallback.js';
 import {
   clearElement,
   createColorDot,
@@ -11,10 +12,20 @@ import {
   formatPoints,
 } from '../dom.js';
 
-export function renderReportsView(container, { repository, chartManager, feedback }) {
+export function renderReportsView(container, { repository, chartManager, feedback, onNavigate }) {
   clearElement(container);
 
-  const report = generateReportFromRepository(repository);
+  let report;
+  try {
+    report = generateReportFromRepository(repository);
+  } catch (error) {
+    if (feedback) {
+      feedback.showError(error.message);
+    }
+    renderAnalyticsErrorFallback(container, { error, repository, onNavigate });
+    return;
+  }
+
   const { summary, pendingAssessments, charts } = report;
 
   // Nota metodológica sobre aproveitamento ponderado
