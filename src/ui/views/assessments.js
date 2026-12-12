@@ -60,10 +60,11 @@ export function renderAssessmentsView(container, { repository, feedback, viewSta
       'div',
       { className: 'card-header' },
       createElement('h2', {
-        className: 'card-title',
+        className: 'card-title text-clamp',
         text: editingAssessment
           ? `Editar avaliação: ${editingAssessment.title}`
           : 'Cadastrar avaliação',
+        attrs: editingAssessment ? { title: `Editar avaliação: ${editingAssessment.title}` } : undefined,
       }),
     ),
   );

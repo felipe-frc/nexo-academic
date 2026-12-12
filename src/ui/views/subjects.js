@@ -30,8 +30,9 @@ export function renderSubjectsView(container, { repository, feedback, viewState,
       'div',
       { className: 'card-header' },
       createElement('h2', {
-        className: 'card-title',
+        className: 'card-title text-clamp',
         text: editingSubject ? `Editar disciplina: ${editingSubject.name}` : 'Cadastrar disciplina',
+        attrs: editingSubject ? { title: `Editar disciplina: ${editingSubject.name}` } : undefined,
       }),
     ),
   );
@@ -292,8 +293,17 @@ export function renderSubjectsView(container, { repository, feedback, viewState,
         createElement(
           'tr',
           {},
-          createElement('td', {}, createColorDot(subject.color), createElement('strong', { text: subject.name })),
-          createElement('td', { text: subject.professor ?? 'Não informado' }),
+          createElement(
+            'td',
+            { className: 'cell-text-wrap', attrs: { title: subject.name } },
+            createColorDot(subject.color),
+            createElement('strong', { className: 'text-clamp', text: subject.name }),
+          ),
+          createElement('td', {
+            className: 'cell-text-wrap',
+            text: subject.professor ?? 'Não informado',
+            attrs: subject.professor ? { title: subject.professor } : undefined,
+          }),
           createElement('td', {
             text: `${formatPoints(subject.minPassingPoints)} / ${formatPoints(subject.totalPoints)}`,
           }),
