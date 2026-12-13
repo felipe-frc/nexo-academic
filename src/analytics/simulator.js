@@ -148,6 +148,7 @@ export function simulateSubjectApproval(
     );
   }
 
+  // Opera sobre uma cópia isolada das avaliações: nunca modifica notas reais nem o LocalStorage.
   const simulatedAssessments = assessments.map((assessment) => {
     if (Object.hasOwn(normalizedPendingScores, assessment.id)) {
       return createAssessment({

@@ -13,6 +13,7 @@ import {
 } from './validation.js';
 import { validateSubject } from './subject.js';
 
+// Diferencia avaliação concluída (inclusive com nota 0) de pendente (obtainedScore === null).
 export function isAssessmentCompleted(assessment) {
   return Boolean(assessment) && assessment.obtainedScore !== null;
 }
@@ -111,6 +112,7 @@ export function createAssessment(data) {
   });
 }
 
+// Garante que uma coleção não contenha IDs repetidos, evitando contagem duplicada de notas.
 export function validateUniqueAssessmentIds(assessments) {
   if (!Array.isArray(assessments)) {
     return {
