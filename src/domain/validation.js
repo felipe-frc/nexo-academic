@@ -28,6 +28,8 @@ export function isWithinSafeScoreRange(value) {
   return isValidFiniteNumber(value) && Math.abs(value) <= MAX_SAFE_SCORE;
 }
 
+// Converte pontuações para inteiros em centésimos dentro de Number.MAX_SAFE_INTEGER,
+// evitando desvios de ponto flutuante IEEE 754 em somas e comparações de fronteira.
 export function toCents(value) {
   if (!isWithinSafeScoreRange(value)) {
     throw new DomainValidationError(
@@ -43,6 +45,8 @@ export function toCents(value) {
   return Object.is(cents, -0) ? 0 : cents;
 }
 
+// Soma segura em centésimos: rejeita overflow acima de Number.MAX_SAFE_INTEGER
+// para impedir perda silenciosa de precisão em acumulações grandes.
 export function safeAddCents(leftCents, rightCents) {
   if (!Number.isSafeInteger(leftCents) || !Number.isSafeInteger(rightCents)) {
     throw new DomainValidationError('Operandos em centésimos fora do limite seguro de inteiros.');

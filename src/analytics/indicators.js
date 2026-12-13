@@ -38,6 +38,8 @@ export function calculateAcademicIndicators(subjects, assessments) {
     const performance = calculateSubjectPerformance(subject, linkedAssessments);
     const allocation = validateAssessmentsTotalLimit(subject, linkedAssessments);
 
+    // Acumulação global protegida por safeAddCents/toCents (BUG-SOC-002):
+    // impede overflow silencioso acima de Number.MAX_SAFE_INTEGER ao somar múltiplas disciplinas.
     statusCounts[performance.status] += 1;
     totalObtainedCents = safeAddCents(totalObtainedCents, toCents(performance.accumulatedPoints));
     totalCompletedMaxCents = safeAddCents(

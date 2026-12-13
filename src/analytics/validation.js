@@ -9,6 +9,8 @@ import {
 
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+// Utiliza getters civis locais (getFullYear/getMonth/getDate) em vez de toISOString() (UTC),
+// prevenindo divergência de dia na virada de data em fusos negativos como America/Sao_Paulo (BUG-SOC-003).
 export function formatLocalCalendarDate(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');

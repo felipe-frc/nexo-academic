@@ -169,7 +169,7 @@ nexo-academic/
 
 ### Pré-requisitos
 
-- **Node.js** `20+` (validado em `v24.14.1`)
+- **Node.js 24 LTS** (validado em `v24.14.1`)
 - **npm** `10+` (validado em `11.11.0`)
 
 ### Passo a passo

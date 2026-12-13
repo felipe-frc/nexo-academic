@@ -206,6 +206,8 @@ export function exportRawStoredData(adapter, storageKey = STORAGE_KEY) {
   });
 }
 
+// Inspeciona o conteúdo bruto sem nunca apagar ou sobrescrever dados corrompidos,
+// diferenciando armazenamento vazio, JSON inválido, versão incompatível e erro de integridade.
 export function inspectStoredData(adapter, storageKey = STORAGE_KEY) {
   validateStorageAdapter(adapter);
 
@@ -297,6 +299,8 @@ export function loadState(adapter, storageKey = STORAGE_KEY) {
   return inspection.state;
 }
 
+// Valida integralmente o estado antes de serializar e gravar, impedindo que
+// operações inválidas sobrescrevam dados previamente íntegros no LocalStorage.
 export function saveState(adapter, state, storageKey = STORAGE_KEY) {
   validateStorageAdapter(adapter);
 
@@ -335,6 +339,8 @@ export function saveState(adapter, state, storageKey = STORAGE_KEY) {
   return validatedState;
 }
 
+// Reset controlado: exige confirmação explícita ({ confirm: true }) e preserva
+// o conteúdo bruto anterior no retorno para inspeção ou backup.
 export function resetStoredData(adapter, { confirm = false, storageKey = STORAGE_KEY } = {}) {
   validateStorageAdapter(adapter);
 

@@ -94,6 +94,7 @@ export function calculatePointsNeededForApproval(subject, assessments) {
   return fromCents(Math.max(0, minPassingCents - accumulatedCents));
 }
 
+// Aproveitamento individual: (O / A) × 100. Retorna null quando A = 0 para evitar divisão por zero.
 export function calculatePerformancePercentage(assessments) {
   assertValidAssessments(assessments);
 
@@ -106,6 +107,8 @@ export function calculatePerformancePercentage(assessments) {
   return roundToTwoDecimals((accumulatedPoints / completedMaxPoints) * 100);
 }
 
+// Percentual necessário nos pontos restantes: (N / R) × 100.
+// Retorna 0 se já atingiu a nota mínima (N = 0) e null se não restam pontos (R = 0 com N > 0).
 export function calculateRequiredPercentageOnRemaining(subject, assessments) {
   assertValidSubjectAndAssessments(subject, assessments);
 
@@ -122,6 +125,9 @@ export function calculateRequiredPercentageOnRemaining(subject, assessments) {
   return roundToTwoDecimals((pointsNeeded / remainingPoints) * 100);
 }
 
+// Classificação acadêmica baseada exclusivamente em pontuação (comparações em centésimos exatos):
+// APROVADO (O >= M), REPROVADO_POR_PONTUACAO (R = 0 e O < M),
+// APROVACAO_INVIAVEL (R > 0 e N > R) e EM_ANDAMENTO (R > 0 e N <= R).
 export function classifyAcademicStatus(subject, assessments) {
   assertValidSubjectAndAssessments(subject, assessments);
 

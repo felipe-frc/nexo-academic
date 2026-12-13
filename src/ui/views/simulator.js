@@ -11,6 +11,8 @@ import {
   parseOptionalNumber,
 } from '../dom.js';
 
+// Gera uma assinatura determinística do estado real da disciplina e suas avaliações
+// para detectar mudanças desde a última simulação (QA-FIND-002).
 export function computeSubjectSimulationSignature(subject, assessments) {
   if (!subject) {
     return null;
@@ -37,6 +39,8 @@ export function computeSubjectSimulationSignature(subject, assessments) {
   });
 }
 
+// Reconcilia resultados hipotéticos quando os dados reais mudam: recalcula automaticamente
+// se os inputs continuarem válidos ou invalida a simulação caso contrário, sem alterar o LocalStorage.
 export function reconcileSimulationState(simulationRecord, subject, assessments) {
   if (!simulationRecord || !subject || simulationRecord.subjectId !== subject.id) {
     return { record: null, status: 'none', notice: null };

@@ -31,10 +31,13 @@ export function createAcademicRepository({ adapter, storageKey = STORAGE_KEY } =
 
   let currentState = loadState(storageAdapter, storageKey);
 
+  // Prevenção de Lost Update (BUG-SOC-001): lê o estado persistido mais recente antes
+  // de cada operação mutável para evitar que uma instância desatualizada sobrescreva dados.
   function readLatestState() {
     return loadState(storageAdapter, storageKey);
   }
 
+  // Gravação consistente: valida e persiste primeiro; currentState só é atualizado se saveState obtiver êxito.
   function commit(nextSubjects, nextAssessments) {
     const candidateState = {
       schemaVersion: SCHEMA_VERSION,
