@@ -187,6 +187,17 @@ npm ci
 npm run dev
 ```
 
+### Conferindo o build de produção
+
+Para testar a versão compilada antes de distribuir o projeto:
+
+```bash
+npm run build
+npm run preview
+```
+
+Abra o endereço informado pelo Vite (normalmente `http://localhost:4173`). Como o LocalStorage é isolado por origem, os dados cadastrados no servidor de desenvolvimento (`localhost:5173`) não aparecem automaticamente no preview. Utilize dados demonstrativos para testar e preserve o endereço original para consultar seus registros.
+
 ### Comandos disponíveis
 
 | Comando | Finalidade |
