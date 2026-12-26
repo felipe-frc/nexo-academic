@@ -198,6 +198,16 @@ npm run preview
 
 Abra o endereço informado pelo Vite (normalmente `http://localhost:4173`). Como o LocalStorage é isolado por origem, os dados cadastrados no servidor de desenvolvimento (`localhost:5173`) não aparecem automaticamente no preview. Utilize dados demonstrativos para testar e preserve o endereço original para consultar seus registros.
 
+### Cuidados com os dados e exportação
+
+O Nexo Academic não possui conta nem sincronização entre dispositivos. Para preservar os registros acadêmicos:
+
+- Utilize sempre o mesmo navegador, perfil e endereço (protocolo, host e porta); mudanças nessas condições podem fazer o painel parecer vazio, sem que os registros originais tenham sido apagados.
+- Antes de limpar os dados do navegador, trocar de dispositivo ou redefinir a aplicação, exporte o JSON pela área de **Relatórios**. Guarde o arquivo em um local privado, pois ele contém os registros acadêmicos cadastrados.
+- Em caso de erro de armazenamento, preserve primeiro o conteúdo original pela exportação oferecida na tela de recuperação. Só confirme a redefinição depois de ter guardado o arquivo e entendido que os registros locais serão removidos.
+
+**Limitação:** a exportação preserva uma cópia dos dados para inspeção; a versão atual não oferece importação/restauração automática pela interface.
+
 ### Comandos disponíveis
 
 | Comando | Finalidade |
