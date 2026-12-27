@@ -19,3 +19,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Exportações locais com dados acadêmicos privados (incluindo cópias do navegador)
+nexo-academic-dados*.json
+nexo-academic-backup-bruto*.json
