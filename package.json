@@ -14,7 +14,7 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
-    "chart.js": "^4.6.3"
+    "chart.js": "^4.6.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
